@@ -1,0 +1,25 @@
+# Локальные материалы и настройки
+/private/
+/drafts/
+/local/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.sqlite*
+*.xlsx
+*.docx
+*.pdf
+*.ods
+*.zip
+*.csv
+!шаблоны/*.csv
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.DS_Store
+~$*
