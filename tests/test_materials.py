@@ -5,7 +5,6 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 
-
 class MaterialsTest(unittest.TestCase):
     def test_links_and_explicit_anchors(self):
         docs = list(ROOT.glob("*.md"))
@@ -17,9 +16,20 @@ class MaterialsTest(unittest.TestCase):
                     url = urlsplit(link)
                     if url.scheme == "https" and url.hostname:
                         continue
+                    # Только каталог открытых документов ППМИ использует HTTP.
+                    if url.scheme == "http" and url.netloc == "ppmi24.ru":
+                        self.assertRegex(url.path, r"^/uploads/Docs/[a-zA-Z0-9_-]+\.(?:pdf|docx?|xlsx)$")
+                        self.assertFalse(url.query or url.fragment)
+                        continue
                     self.assertFalse(url.scheme or url.netloc)
                     target = (doc.parent / unquote(url.path)).resolve() if url.path else doc
                     self.assertTrue(target.is_relative_to(ROOT) and target.is_file(), target)
+                    if url.fragment and target.suffix == ".txt":
+                        self.assertRegex(url.fragment, r"^L[1-9]\d*(?:-L[1-9]\d*)?$")
+                        bounds = [int(x) for x in re.findall(r"\d+", url.fragment)]
+                        self.assertLessEqual(bounds[0], bounds[-1])
+                        self.assertLessEqual(bounds[-1], len(target.read_text(encoding="utf-8").splitlines()))
+                        continue
                     if url.fragment:
                         self.assertIn(f'id="{url.fragment}"', target.read_text(encoding="utf-8"))
 
