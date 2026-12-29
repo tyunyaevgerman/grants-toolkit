@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class MaterialsTest(unittest.TestCase):
     def test_links_and_explicit_anchors(self):
         docs = list(ROOT.glob("*.md"))
-        for folder in ("конкурсы", "методика", "шаблоны", "scripts", ".agents", ".claude"):
+        for folder in ("конкурсы", "методика", "методички", "этапы", "шаблоны", "scripts", ".agents", ".claude"):
             docs.extend((ROOT / folder).rglob("*.md"))
         for doc in docs:
             for link in re.findall(r"\[[^\]]*\]\(([^)]+)\)", doc.read_text(encoding="utf-8")):
